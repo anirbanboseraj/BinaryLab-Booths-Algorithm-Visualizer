@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Booth's Algorithm Simulator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav>
+  <b>Booth's Algorithm</b>
+  <a id="t1" class="on" onclick="tab(1)">Simulator</a>
+  <a id="t2" onclick="tab(2)">Algorithm</a>
+</nav>
+<main>
+<div id="p1">
+  <div class="card">
+    <h2>Input</h2>
+    <div class="row">
+      <div><label>Multiplicand (M)</label><input id="m" type="number" value="-7"></div>
+      <div><label>Multiplier (Q)</label><input id="q" type="number" value="3"></div>
+      <div><label>Bits (n)</label><select id="n"><option>4</option><option selected>5</option><option>6</option><option>8</option></select></div>
+      <button onclick="start()">Load</button>
+    </div>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div class="card hidden" id="work">
+    <h2>Registers</h2>
+    <p class="mono" id="init"></p>
+    <div class="row" style="margin-bottom:10px">
+      <button id="bn" onclick="next()">Next step</button>
+      <button class="alt" id="bp" onclick="prev()">Back</button>
+      <button class="alt" id="ba" onclick="showAll()">Show all</button>
+      <button class="alt" onclick="start()">Reset</button>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Cycle</th><th>Q0 Q-1</th><th>Operation</th><th>A</th><th>Q</th><th>Q-1</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
+    <p id="note" style="color:var(--muted);font-size:14px"></p>
+    <div id="result" class="res hidden"></div>
+  </div>
+</div>
+
+<div id="p2" class="hidden">
+  <div class="card">
+    <h2>Booth's Multiplication Algorithm</h2>
+    <p>Booth's algorithm multiplies two signed numbers in two's complement form. It looks at the last bit of the multiplier (Q0) together with an extra bit on its right (Q-1) and decides whether to add, subtract or do nothing before each shift.</p>
+    <h3>Registers</h3>
+    <ul>
+      <li><b>M</b> - multiplicand</li>
+      <li><b>Q</b> - multiplier (n bits)</li>
+      <li><b>A</b> - accumulator, starts at 0 (n+1 bits)</li>
+      <li><b>Q-1</b> - extra bit, starts at 0</li>
+      <li><b>Count</b> - starts at n</li>
+    </ul>
+    <h3>Decision table</h3>
+    <table style="font-family:Arial">
+      <tr><th>Q0</th><th>Q-1</th><th>Action</th></tr>
+      <tr><td>0</td><td>0</td><td>No operation</td></tr>
+      <tr><td>0</td><td>1</td><td>A = A + M</td></tr>
+      <tr><td>1</td><td>0</td><td>A = A - M</td></tr>
+      <tr><td>1</td><td>1</td><td>No operation</td></tr>
+    </table>
+    <h3>Steps</h3>
+    <ol>
+      <li>Set A = 0 (n+1 bits), sign-extend M to n+1 bits, Q-1 = 0, Count = n.</li>
+      <li>Check Q0 and Q-1 and do the action from the table.</li>
+      <li>Arithmetic shift right A (n+1 bits), Q and Q-1 together (the sign bit of A is kept).</li>
+      <li>Decrease Count by 1. If Count is not 0, go to step 2.</li>
+      <li>Take the lower 2n bits of A and Q joined together as the signed product; the extra top bit is sign extension.</li>
+    </ol>
+    <h3>Flow</h3>
+<pre>Start
+  |
+A = 0, Q-1 = 0, Count = n
+  |
+  +--> Look at Q0, Q-1
+  |      10 : A = A - M
+  |      01 : A = A + M
+  |      00 / 11 : nothing
+  |
+  |    Arithmetic shift right (A, Q, Q-1)
+  |    Count = Count - 1
+  |         |
+  +--- Count != 0
+            |
+        Count == 0
+            |
+  Product = lower 2n bits of A:Q   -> End</pre>
+    <h3>Notes</h3>
+    <ul>
+      <li>Subtraction is done by adding the two's complement of M.</li>
+      <li>Input numbers must fit in n bits, from -2^(n-1) to 2^(n-1) - 1.</li>
+      <li>A uses n+1 bits to avoid intermediate overflow, while Q remains n bits.</li>
+      <li>Long runs of 1s in the multiplier need only one subtraction and one addition, which is why Booth's method saves steps.</li>
+    </ul>
+  </div>
+</div>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
